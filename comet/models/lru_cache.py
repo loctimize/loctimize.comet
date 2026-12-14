@@ -22,9 +22,24 @@ Our modification modifies the _make_key function to use tensor str representatio
 intead of the object reference. Other than that we use the original implementation
 """
 from _thread import RLock
-from functools import _CacheInfo, _HashedSeq, update_wrapper
+from collections import namedtuple
+from functools import update_wrapper
 
 import torch
+
+
+_CacheInfo = namedtuple("CacheInfo", ["hits", "misses", "maxsize", "currsize"])
+
+
+class _HashedSeq(list):
+    __slots__ = "hashvalue"
+
+    def __init__(self, tup, hash=hash):
+        self[:] = tup
+        self.hashvalue = hash(tup)
+
+    def __hash__(self):
+        return self.hashvalue
 
 
 def _make_key(

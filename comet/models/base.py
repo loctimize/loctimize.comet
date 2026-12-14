@@ -622,6 +622,10 @@ class CometModel(ptl.LightningModule, metaclass=abc.ABCMeta):
                 " in scores of 0. It is therefore recommended to set num_workers=0 or leave it to None (default)."
             )
 
+        dataloader_kwargs = {}
+        if num_workers > 0 and torch.backends.mps.is_available():
+            dataloader_kwargs["multiprocessing_context"] = "fork"
+
         self.eval()
         dataloader = DataLoader(
             dataset=samples,
@@ -629,7 +633,7 @@ class CometModel(ptl.LightningModule, metaclass=abc.ABCMeta):
             sampler=sampler,
             collate_fn=self.prepare_for_inference,
             num_workers=num_workers,
-            multiprocessing_context="fork" if torch.backends.mps.is_available() else None,
+            **dataloader_kwargs,
         )
         if gpus > 1:
             pred_writer = CustomWriter()
